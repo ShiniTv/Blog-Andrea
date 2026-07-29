@@ -1,0 +1,38 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-sand/60 pb-[env(safe-area-inset-bottom)]">
+  <div
+    class="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-9 sm:px-6 md:flex-row md:items-end md:justify-between md:gap-8 md:px-10 md:py-10"
+  >
+    <div class="space-y-2.5">
+      <p class="font-serif text-lg text-charcoal">Andrea</p>
+      <p class="max-w-md font-sans text-xs leading-relaxed text-charcoal/55">
+        © {year} Andrea. Todos los derechos reservados. Fotografías, textos y diseño de este sitio
+        están protegidos por derechos de autor. Queda prohibida su reproducción, distribución o uso
+        comercial sin autorización escrita.
+      </p>
+    </div>
+    <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="Legal y navegación">
+      <a
+        href="/galeria"
+        class="font-sans text-[11px] uppercase tracking-[0.16em] text-charcoal/55 transition-colors hover:text-charcoal"
+      >
+        Galería
+      </a>
+      <a
+        href="/escritos"
+        class="font-sans text-[11px] uppercase tracking-[0.16em] text-charcoal/55 transition-colors hover:text-charcoal"
+      >
+        Escritos
+      </a>
+      <a
+        href="/copyright"
+        class="font-sans text-[11px] uppercase tracking-[0.16em] text-charcoal/55 transition-colors hover:text-charcoal"
+      >
+        Copyright
+      </a>
+    </nav>
+  </div>
+</footer>

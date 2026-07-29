@@ -1,0 +1,52 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import FadeReveal from "../components/ui/FadeReveal";
+import Gallery from "../components/ui/Gallery";
+import ManageBar from "../components/admin/ManageBar";
+import { getGalleryPhotos } from "../lib/photography";
+import { getCoverMedia, resolveCover } from "../lib/site-media";
+
+export const prerender = false;
+
+const { photos } = await getGalleryPhotos();
+const covers = await getCoverMedia(["gallery_hero"]);
+const hero = resolveCover("gallery_hero", covers.gallery_hero);
+
+const fallback =
+  photos.find((p) => p.featured && p.mediaType !== "video")?.srcFull ||
+  photos.find((p) => p.mediaType !== "video")?.srcFull ||
+  photos[0]?.srcFull;
+
+const heroImage = covers.gallery_hero?.url ? hero.url : fallback || hero.url;
+const heroFocus = covers.gallery_hero?.url ? hero.focus : "center";
+const heroAlt = covers.gallery_hero?.url ? hero.alt : "Portada de la galería";
+---
+
+<Layout
+  title="Galería — Andrea"
+  description="Exposición fotográfica íntima. Luz, grano y presencia."
+  image={heroImage}
+>
+  <PageHero
+    kicker="Galería"
+    title="Mirar despacio"
+    description="Fotogramas y historias en movimiento, preparados para verse nítidos y ligeros."
+    imageSrc={heroImage}
+    imageAlt={heroAlt}
+    imageFocus={heroFocus}
+  />
+
+  <section class="pb-20 pt-14 md:pb-32 md:pt-24" data-nav-tone="light">
+    <div class="mx-auto max-w-6xl px-5 md:px-10">
+      <FadeReveal client:load>
+        <p class="mb-8 font-sans text-xs uppercase tracking-[0.2em] text-charcoal/45 md:mb-14">
+          Inventario · {photos.length} piezas
+        </p>
+      </FadeReveal>
+    </div>
+    <Gallery client:load photos={photos} />
+  </section>
+
+  <ManageBar client:load href="/admin/panel?tab=media" label="Subir / editar media" />
+</Layout>

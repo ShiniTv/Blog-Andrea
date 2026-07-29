@@ -1,0 +1,39 @@
+---
+import AdminPanel from "../../components/admin/AdminPanel";
+import { THEME_BOOT_SCRIPT } from "../../lib/theme-boot";
+import "../../styles/global.css";
+
+export const prerender = false;
+
+const tabParam = Astro.url.searchParams.get("tab");
+const initialTab =
+  tabParam === "escritos"
+    ? "escritos"
+    : tabParam === "inicio"
+      ? "inicio"
+      : tabParam === "perfil"
+        ? "perfil"
+        : "media";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#FDFCFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)" />
+    <script is:inline set:html={THEME_BOOT_SCRIPT} />
+    <title>Panel — Andrea</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-off-white text-charcoal antialiased">
+    <AdminPanel client:load initialTab={initialTab} />
+  </body>
+</html>

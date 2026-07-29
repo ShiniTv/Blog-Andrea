@@ -1,0 +1,127 @@
+---
+import Layout from "../layouts/Layout.astro";
+import MagneticLink from "../components/ui/MagneticLink";
+import FadeReveal from "../components/ui/FadeReveal";
+import ParallaxMedia from "../components/ui/ParallaxMedia";
+import SecretAdminEntry from "../components/ui/SecretAdminEntry";
+import { getHomeMedia, resolveHomeUrl, focusObjectClass } from "../lib/site-media";
+
+export const prerender = false;
+
+const home = await getHomeMedia();
+const hero = resolveHomeUrl("home_hero", home.home_hero);
+const feature = resolveHomeUrl("home_feature", home.home_feature);
+---
+
+<Layout
+  title="Andrea — Fotografía & Narrativa"
+  description="Un espacio narrativo donde la imagen y la palabra se encuentran."
+  image={hero.url}
+>
+  <section class="relative flex min-h-dvh items-end overflow-hidden" data-nav-tone="dark">
+    <div class="absolute inset-0">
+      <ParallaxMedia client:load className="h-full min-h-dvh w-full" speed={0.14}>
+        <img
+          src={hero.url}
+          alt={hero.alt}
+          class:list={["h-full min-h-dvh w-full object-cover", focusObjectClass(hero.focus)]}
+          width={home.home_hero?.width ?? 2400}
+          height={home.home_hero?.height ?? 1600}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </ParallaxMedia>
+      <div
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A1A1A]/75 via-[#1A1A1A]/25 to-[#1A1A1A]/20"
+        aria-hidden="true"
+      >
+      </div>
+    </div>
+
+    <div class="relative z-10 w-full px-5 pb-12 pt-[calc(6.5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-14 md:px-10 md:pb-20 md:pt-32">
+      <div class="mx-auto max-w-6xl">
+        <p class="mb-3 font-sans text-[11px] uppercase tracking-[0.22em] text-paper/75 sm:mb-4 sm:text-xs">
+          Fotografía & narrativa
+        </p>
+        <h1 class="max-w-xl text-balance font-serif text-[2.35rem] leading-[1.05] tracking-tight text-paper sm:text-5xl md:text-7xl">
+          <SecretAdminEntry client:load className="text-inherit">Andrea</SecretAdminEntry>
+        </h1>
+        <p class="mt-4 max-w-md font-sans text-sm leading-relaxed text-paper/80 sm:mt-5 sm:text-base md:text-lg">
+          Pensamientos, historias y capturas en un entorno propio — sin ruido.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-6 sm:mt-10 sm:gap-8">
+          <MagneticLink
+            client:load
+            href="/galeria"
+            className="!text-paper !tracking-[0.16em] border-b border-paper/40 pb-1 hover:!border-paper"
+          >
+            Ver galería
+          </MagneticLink>
+          <MagneticLink
+            client:load
+            href="/escritos"
+            className="!text-paper/80 !tracking-[0.16em] hover:!text-paper"
+          >
+            Leer escritos
+          </MagneticLink>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-20 sm:px-6 md:px-10 md:py-36" data-nav-tone="light">
+    <FadeReveal client:visible>
+      <p class="font-sans text-xs uppercase tracking-[0.2em] text-sand">Escritos</p>
+      <h2 class="mt-4 max-w-2xl font-serif text-3xl leading-snug text-charcoal md:text-5xl">
+        Historias que acompañan a la imagen
+      </h2>
+      <p class="mt-6 max-w-lg font-sans text-sm leading-relaxed text-charcoal/65 sm:text-base">
+        Cada entrada es un estado de ánimo: melancólico, luminoso, reflexivo. La fotografía aporta el
+        color; la palabra, el silencio entre fotogramas.
+      </p>
+      <div class="mt-8 md:mt-10">
+        <MagneticLink
+          client:visible
+          href="/escritos"
+          className="border-b border-sand pb-1 !tracking-[0.14em]"
+        >
+          Explorar escritos
+        </MagneticLink>
+      </div>
+    </FadeReveal>
+  </section>
+
+  <section class="border-t border-sand/50 bg-[#1A1A1A] text-paper" data-nav-tone="dark">
+    <div class="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-6 md:grid-cols-2 md:items-center md:gap-20 md:px-10 md:py-36">
+      <FadeReveal client:visible>
+        <p class="font-sans text-xs uppercase tracking-[0.2em] text-sand">Galería</p>
+        <h2 class="mt-4 font-serif text-3xl leading-snug md:text-5xl">Luz, grano y presencia</h2>
+        <p class="mt-6 max-w-md font-sans text-sm leading-relaxed text-paper/65 sm:text-base">
+          Una exposición digital íntima. Imágenes que piden mirar despacio.
+        </p>
+        <div class="mt-8 md:mt-10">
+          <MagneticLink
+            client:visible
+            href="/galeria"
+            className="!text-paper border-b border-paper/35 pb-1 !tracking-[0.14em] hover:!border-paper"
+          >
+            Entrar a la galería
+          </MagneticLink>
+        </div>
+      </FadeReveal>
+
+      <FadeReveal client:visible delay={0.15}>
+        <ParallaxMedia client:visible className="aspect-[4/5] w-full" speed={0.2}>
+          <img
+            src={feature.url}
+            alt={feature.alt}
+            class:list={["h-full w-full object-cover", focusObjectClass(feature.focus)]}
+            width={home.home_feature?.width ?? 1400}
+            height={home.home_feature?.height ?? 1750}
+            loading="lazy"
+          />
+        </ParallaxMedia>
+      </FadeReveal>
+    </div>
+  </section>
+</Layout>

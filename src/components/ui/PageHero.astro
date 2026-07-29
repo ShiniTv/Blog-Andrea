@@ -1,0 +1,57 @@
+---
+import ParallaxMedia from "./ParallaxMedia";
+import { focusObjectClass, type ImageFocus } from "../../lib/site-media";
+
+interface Props {
+  kicker: string;
+  title: string;
+  description: string;
+  imageSrc: string;
+  imageAlt?: string;
+  imageFocus?: ImageFocus;
+}
+
+const { kicker, title, description, imageSrc, imageAlt = "", imageFocus = "center" } = Astro.props;
+const objectClass = focusObjectClass(imageFocus);
+---
+
+<section
+  class="relative flex min-h-dvh items-end overflow-hidden"
+  data-nav-tone="dark"
+>
+  <div class="absolute inset-0">
+    <ParallaxMedia client:load className="h-full min-h-dvh w-full" speed={0.14}>
+      <img
+        src={imageSrc}
+        alt={imageAlt}
+        class:list={["h-full min-h-dvh w-full object-cover", objectClass]}
+        width="2400"
+        height="1600"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </ParallaxMedia>
+    <div
+      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A1A1A]/80 via-[#1A1A1A]/30 to-[#1A1A1A]/20"
+      aria-hidden="true"
+    >
+    </div>
+  </div>
+
+  <div class="relative z-10 w-full px-5 pb-12 pt-[calc(6.5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-14 md:px-10 md:pb-20 md:pt-32">
+    <div class="mx-auto max-w-6xl">
+      <p class="mb-3 font-sans text-[11px] uppercase tracking-[0.22em] text-paper/75 sm:mb-4 sm:text-xs">
+        {kicker}
+      </p>
+      <h1 class="max-w-xl text-balance font-serif text-[2.35rem] leading-[1.05] tracking-tight text-paper sm:text-5xl md:text-7xl">
+        {title}
+      </h1>
+      <p class="mt-4 max-w-md font-sans text-sm leading-relaxed text-paper/80 sm:mt-5 sm:text-base md:text-lg">
+        {description}
+      </p>
+      <div class="mt-8 sm:mt-10">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

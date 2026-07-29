@@ -1,0 +1,76 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+export const prerender = true;
+
+const year = new Date().getFullYear();
+---
+
+<Layout
+  title="Política de copyright — Andrea"
+  description="Derechos de autor y uso permitido del contenido fotográfico y narrativo de Andrea."
+>
+  <article class="mx-auto max-w-2xl px-5 py-24 sm:px-6 md:px-10 md:py-32" data-nav-tone="light">
+    <p class="font-sans text-xs uppercase tracking-[0.2em] text-sand">Legal</p>
+    <h1 class="mt-4 font-serif text-3xl leading-snug text-charcoal md:text-5xl">
+      Política de copyright
+    </h1>
+    <p class="mt-3 font-sans text-sm text-charcoal/50">Última actualización: {year}</p>
+
+    <div class="mt-12 space-y-8 font-sans text-sm leading-relaxed text-charcoal/75 sm:text-base">
+      <section class="space-y-3">
+        <h2 class="font-serif text-xl text-charcoal">Titularidad</h2>
+        <p>
+          Salvo que se indique lo contrario, todas las fotografías, videos, textos, diseños y demás
+          contenidos publicados en este sitio web son obra de <strong class="font-medium text-charcoal"
+            >Andrea</strong
+          > y están protegidos por la legislación aplicable en materia de propiedad intelectual y
+          derechos de autor.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-xl text-charcoal">Uso no autorizado</h2>
+        <p>Queda expresamente prohibido, sin autorización previa y por escrito:</p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>Reproducir, copiar o descargar imágenes o textos para uso comercial.</li>
+          <li>Distribuir, publicar o modificar el contenido en otros sitios, redes o medios.</li>
+          <li>Eliminar marcas de agua, créditos o metadatos asociados a las obras.</li>
+          <li>Usar el material en campañas publicitarias, productos o servicios de terceros.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-xl text-charcoal">Uso permitido</h2>
+        <p>
+          Se permite la visualización personal del sitio con fines no comerciales. Cualquier otra
+          utilización (prensa, exposiciones, colaboraciones, licencias) requiere solicitud y
+          acuerdo previo con la autora.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-xl text-charcoal">Incumplimientos</h2>
+        <p>
+          El uso indebido del material puede dar lugar a reclamaciones civiles y, en su caso, a
+          acciones legales conforme a la normativa vigente. Si detectas un uso no autorizado de
+          estas obras, o si necesitas una licencia, contacta a través de los canales indicados por
+          la autora.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-serif text-xl text-charcoal">Créditos de terceros</h2>
+        <p>
+          Algunas imágenes de demostración pueden proceder de bancos con licencia (p. ej. Unsplash)
+          hasta ser sustituidas por material propio desde el panel de administración. En ese caso,
+          se respetarán las condiciones de la licencia correspondiente.
+        </p>
+      </section>
+    </div>
+
+    <p class="mt-14 font-sans text-xs text-charcoal/45">
+      © {year} Andrea. Todos los derechos reservados.
+    </p>
+  </article>
+</Layout>

@@ -1,0 +1,94 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import FadeReveal from "../../components/ui/FadeReveal";
+import MagneticLink from "../../components/ui/MagneticLink";
+import { getWritingBySlug } from "../../lib/writings";
+import { getGalleryPhotos } from "../../lib/photography";
+import { renderMarkdownToHtml } from "../../lib/markdown";
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+if (!slug) {
+  return Astro.redirect("/escritos");
+}
+
+const writing = await getWritingBySlug(slug);
+
+if (!writing) {
+  return new Response(null, { status: 404, statusText: "Not Found" });
+}
+
+const { photos } = await getGalleryPhotos();
+const heroImage =
+  photos.find((p) => p.mediaType !== "video")?.srcFull ||
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2400&q=80";
+
+let MdxContent: Awaited<ReturnType<typeof render>>["Content"] | null = null;
+if (writing.source === "mdx") {
+  const entries = await getCollection("writings");
+  const entry = entries.find((item) => item.id === slug);
+  if (entry) {
+    const rendered = await render(entry);
+    MdxContent = rendered.Content;
+  }
+}
+
+const bodyHtml =
+  writing.source === "supabase" ? renderMarkdownToHtml(writing.content) : "";
+
+const dateFmt = new Intl.DateTimeFormat("es", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+const kicker = ["Escritos", dateFmt.format(writing.createdAt), writing.mood]
+  .filter(Boolean)
+  .join(" · ");
+---
+
+<Layout
+  title={`${writing.title} — Andrea`}
+  description={writing.description ?? writing.title}
+  image={heroImage}
+  ogType="article"
+  publishedTime={writing.createdAt.toISOString()}
+>
+  <PageHero
+    kicker={kicker}
+    title={writing.title}
+    description={writing.description ?? "Una historia entre fotogramas."}
+    imageSrc={heroImage}
+    imageAlt=""
+  >
+    <a
+      href="/escritos"
+      class="font-sans text-xs uppercase tracking-[0.14em] text-paper/75 underline underline-offset-4 transition-colors hover:text-paper"
+    >
+      ← Volver a escritos
+    </a>
+  </PageHero>
+
+  <section class="pb-24 pt-14 md:pb-36 md:pt-20" data-nav-tone="light">
+    <article class="mx-auto max-w-2xl px-5 md:px-10">
+      <FadeReveal client:visible className="prose-writing">
+        {
+          MdxContent ? (
+            <MdxContent />
+          ) : (
+            <div set:html={bodyHtml} />
+          )
+        }
+      </FadeReveal>
+
+      <div class="mt-14 border-t border-sand/70 pt-8 md:mt-16">
+        <MagneticLink client:visible href="/escritos" className="!tracking-[0.14em]">
+          Volver a escritos
+        </MagneticLink>
+      </div>
+    </article>
+  </section>
+</Layout>

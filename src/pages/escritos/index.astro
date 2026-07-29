@@ -1,0 +1,91 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import FadeReveal from "../../components/ui/FadeReveal";
+import MagneticLink from "../../components/ui/MagneticLink";
+import ManageBar from "../../components/admin/ManageBar";
+import { getWritings } from "../../lib/writings";
+import { getCoverMedia, resolveCover } from "../../lib/site-media";
+
+export const prerender = false;
+
+const writings = await getWritings();
+const covers = await getCoverMedia(["escritos_hero"]);
+const hero = resolveCover("escritos_hero", covers.escritos_hero);
+
+const dateFmt = new Intl.DateTimeFormat("es", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<Layout
+  title="Escritos — Andrea"
+  description="Historias y pensamientos donde la escritura acompaña a la imagen."
+  image={hero.url}
+>
+  <PageHero
+    kicker="Escritos"
+    title="Palabras entre fotogramas"
+    description="Historias publicadas desde el panel o desde el archivo narrativo."
+    imageSrc={hero.url}
+    imageAlt={hero.alt}
+    imageFocus={hero.focus}
+  />
+
+  <section class="pb-24 pt-14 md:pb-36 md:pt-24" data-nav-tone="light">
+    <ul class="mx-auto max-w-3xl divide-y divide-sand/70 px-5 md:px-10">
+      {
+        writings.length === 0 && (
+          <li class="py-10 font-sans text-sm text-charcoal/55">Aún no hay escritos.</li>
+        )
+      }
+      {
+        writings.map((entry, index) => (
+          <li>
+            <FadeReveal client:visible delay={index * 0.06}>
+              <article class="flex flex-col gap-3 py-8 sm:py-10 md:flex-row md:items-baseline md:justify-between md:gap-10">
+                <div class="min-w-0">
+                  <p class="font-sans text-[11px] uppercase tracking-[0.16em] text-charcoal/50">
+                    {dateFmt.format(entry.createdAt)}
+                    {entry.mood && (
+                      <>
+                        <span class="mx-2 text-charcoal/30">·</span>
+                        {entry.mood}
+                      </>
+                    )}
+                  </p>
+                  <h2 class="mt-2 font-serif text-2xl text-charcoal md:text-3xl">
+                    <a
+                      href={`/escritos/${entry.slug}`}
+                      class="transition-opacity duration-300 hover:opacity-60"
+                    >
+                      {entry.title}
+                    </a>
+                  </h2>
+                  {
+                    entry.description && (
+                      <p class="mt-3 max-w-md font-sans text-sm leading-relaxed text-charcoal/65">
+                        {entry.description}
+                      </p>
+                    )
+                  }
+                </div>
+                <MagneticLink
+                  client:visible
+                  href={`/escritos/${entry.slug}`}
+                  className="shrink-0 !tracking-[0.14em]"
+                >
+                  Leer
+                </MagneticLink>
+              </article>
+            </FadeReveal>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <ManageBar client:load href="/admin/panel?tab=escritos" label="Escribir / editar" />
+</Layout>
