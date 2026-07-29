@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import type { ChallengeType } from "../../lib/recovery-crypto";
-import { createServiceSupabase } from "../../lib/supabase-admin";
+import type { ChallengeType } from "../../../lib/recovery-crypto";
+import { createServiceSupabase } from "../../../lib/supabase-admin";
 
 export const prerender = false;
 
