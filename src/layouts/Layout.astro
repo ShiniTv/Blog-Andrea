@@ -11,6 +11,7 @@ import {
   SITE_DEFAULT_TITLE,
   SITE_NAME,
 } from "../lib/site";
+import { getHomeMedia, resolveHomeUrl } from "../lib/site-media";
 import { THEME_BOOT_SCRIPT } from "../lib/theme-boot";
 import "../styles/global.css";
 
@@ -18,7 +19,7 @@ interface Props {
   title?: string;
   description?: string;
   hideFooter?: boolean;
-  /** Imagen Open Graph / Twitter (absoluta o relativa) */
+  /** Imagen Open Graph / Twitter (absoluta o relativa). Por defecto: portada de inicio. */
   image?: string;
   /** noindex para admin u otras páginas privadas */
   noindex?: boolean;
@@ -32,7 +33,7 @@ const {
   title = SITE_DEFAULT_TITLE,
   description = SITE_DEFAULT_DESCRIPTION,
   hideFooter = false,
-  image = DEFAULT_OG_IMAGE,
+  image,
   noindex = false,
   ogType = "website",
   publishedTime,
@@ -41,7 +42,20 @@ const {
 const pathname = Astro.url.pathname;
 const siteUrl = getSiteUrl(Astro.url);
 const canonical = absoluteUrl(pathname === "/" ? "/" : pathname.replace(/\/$/, "") || "/", siteUrl);
-const ogImage = absoluteUrl(image, siteUrl);
+
+/** OG por defecto = hero del inicio (foto real), no el favicon. */
+let resolvedImage = image;
+if (!resolvedImage && !noindex) {
+  try {
+    const home = await getHomeMedia();
+    resolvedImage = resolveHomeUrl("home_hero", home.home_hero).url;
+  } catch {
+    resolvedImage = DEFAULT_OG_IMAGE;
+  }
+}
+if (!resolvedImage) resolvedImage = DEFAULT_OG_IMAGE;
+
+const ogImage = absoluteUrl(resolvedImage, siteUrl);
 const fullTitle = title.includes(SITE_NAME) ? title : `${title} — ${SITE_NAME}`;
 
 const jsonLd = {
@@ -60,9 +74,10 @@ const jsonLd = {
       "@type": "Person",
       "@id": `${siteUrl}/#person`,
       name: SITE_NAME,
-      url: siteUrl,
+      url: `${siteUrl}/sobre`,
       jobTitle: "Fotógrafa y narradora",
       description: SITE_DEFAULT_DESCRIPTION,
+      image: ogImage,
     },
   ],
 };

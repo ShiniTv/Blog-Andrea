@@ -12,6 +12,7 @@ export const GET: APIRoute = async ({ url }) => {
     { path: "/", priority: "1.0", changefreq: "weekly" },
     { path: "/galeria", priority: "0.9", changefreq: "weekly" },
     { path: "/escritos", priority: "0.9", changefreq: "weekly" },
+    { path: "/sobre", priority: "0.8", changefreq: "monthly" },
     { path: "/copyright", priority: "0.3", changefreq: "yearly" },
   ];
 

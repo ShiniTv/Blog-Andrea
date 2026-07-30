@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "Inicio" },
   { href: "/galeria", label: "Galería" },
   { href: "/escritos", label: "Escritos" },
+  { href: "/sobre", label: "Sobre" },
 ] as const;
 
 type NavTone = "light" | "dark";

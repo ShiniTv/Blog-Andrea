@@ -1,0 +1,123 @@
+---
+import Layout from "../layouts/Layout.astro";
+import MagneticLink from "../components/ui/MagneticLink";
+import FadeReveal from "../components/ui/FadeReveal";
+import ParallaxMedia from "../components/ui/ParallaxMedia";
+import { getHomeMedia, resolveHomeUrl, focusObjectClass } from "../lib/site-media";
+import { getSiteUrl, SITE_NAME, SITE_DEFAULT_DESCRIPTION } from "../lib/site";
+
+export const prerender = false;
+
+const home = await getHomeMedia();
+const portrait = resolveHomeUrl("home_feature", home.home_feature);
+const og = resolveHomeUrl("home_hero", home.home_hero);
+const siteUrl = getSiteUrl(Astro.url);
+
+const personLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE_NAME,
+  url: `${siteUrl}/sobre`,
+  jobTitle: "Fotógrafa y narradora",
+  description: SITE_DEFAULT_DESCRIPTION,
+  image: og.url,
+};
+---
+
+<Layout
+  title="Sobre mí"
+  description="Quién está detrás de las imágenes y las palabras: un espacio íntimo de fotografía y narrativa."
+  image={og.url}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+
+  <!-- Hero: una composición — marca + frase + foto a sangre -->
+  <section class="relative flex min-h-svh items-end overflow-hidden" data-nav-tone="dark">
+    <div class="absolute inset-0">
+      <ParallaxMedia client:load className="h-full min-h-svh w-full" speed={0.12}>
+        <img
+          src={portrait.url}
+          alt={portrait.alt}
+          class:list={["h-full min-h-svh w-full object-cover", focusObjectClass(portrait.focus)]}
+          width={home.home_feature?.width ?? 1400}
+          height={home.home_feature?.height ?? 1750}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </ParallaxMedia>
+      <div
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A1A1A]/80 via-[#1A1A1A]/35 to-[#1A1A1A]/25"
+        aria-hidden="true"
+      >
+      </div>
+    </div>
+
+    <div
+      class="relative z-10 w-full px-5 pb-12 pt-[calc(6.5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-14 md:px-10 md:pb-20 md:pt-32"
+    >
+      <div class="mx-auto max-w-6xl">
+        <p class="mb-3 font-sans text-[11px] uppercase tracking-[0.22em] text-paper/75 sm:mb-4 sm:text-xs">
+          Sobre mí
+        </p>
+        <h1 class="max-w-xl text-balance font-serif text-[2.35rem] leading-[1.05] tracking-tight text-paper sm:text-5xl md:text-7xl">
+          Andrea
+        </h1>
+        <p class="mt-4 max-w-md font-sans text-sm leading-relaxed text-paper/80 sm:mt-5 sm:text-base md:text-lg">
+          Fotografía y narrativa en un mismo gesto: mirar despacio y dejar que la palabra complete
+          el silencio.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-20 sm:px-6 md:px-10 md:py-32" data-nav-tone="light">
+    <div class="grid gap-12 md:grid-cols-12 md:gap-16">
+      <FadeReveal client:visible className="md:col-span-5">
+        <p class="font-sans text-xs uppercase tracking-[0.2em] text-sand">La mirada</p>
+        <h2 class="mt-4 font-serif text-3xl leading-snug text-charcoal md:text-4xl">
+          Imágenes que piden tiempo
+        </h2>
+      </FadeReveal>
+
+      <FadeReveal client:visible delay={0.12} className="md:col-span-7 space-y-6">
+        <p class="font-sans text-sm leading-relaxed text-charcoal/70 sm:text-base">
+          Este sitio no es un portfolio ruidoso ni un feed infinito. Es un lugar propio: fotogramas,
+          textos y atmósferas que conviven sin prisa. Cada imagen busca presencia; cada escrito,
+          el eco que queda después de mirar.
+        </p>
+        <p class="font-sans text-sm leading-relaxed text-charcoal/70 sm:text-base">
+          Trabajo entre la luz natural, el grano y lo íntimo. Me interesan los estados de ánimo —
+          melancólicos, luminosos, quietos — y la forma en que una frase puede abrir otra lectura
+          de lo que ya se ve.
+        </p>
+        <p class="font-sans text-sm leading-relaxed text-charcoal/70 sm:text-base">
+          Si estás aquí, gracias por quedarte un rato. Puedes recorrer la galería, leer los
+          escritos, o volver cuando quieras: el espacio sigue siendo el mismo.
+        </p>
+      </FadeReveal>
+    </div>
+  </section>
+
+  <section class="border-t border-sand/50" data-nav-tone="light">
+    <div class="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-16 sm:px-6 md:flex-row md:items-end md:justify-between md:px-10 md:py-24">
+      <FadeReveal client:visible>
+        <p class="font-sans text-xs uppercase tracking-[0.2em] text-sand">Explorar</p>
+        <h2 class="mt-3 max-w-md font-serif text-2xl leading-snug text-charcoal md:text-3xl">
+          Continúa por donde te lleve la curiosidad
+        </h2>
+      </FadeReveal>
+      <FadeReveal client:visible delay={0.1} className="flex flex-wrap gap-8">
+        <MagneticLink
+          client:visible
+          href="/galeria"
+          className="border-b border-sand pb-1 !tracking-[0.14em]"
+        >
+          Galería
+        </MagneticLink>
+        <MagneticLink client:visible href="/escritos" className="!tracking-[0.14em]">
+          Escritos
+        </MagneticLink>
+      </FadeReveal>
+    </div>
+  </section>
+</Layout>

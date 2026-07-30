@@ -28,4 +28,5 @@ export function absoluteUrl(path: string, base: string): string {
   return `${base.replace(/\/$/, "")}${normalized}`;
 }
 
+/** Fallback solo si no hay portada de inicio (favicon no sirve bien como OG). */
 export const DEFAULT_OG_IMAGE = "/favicon.svg";
