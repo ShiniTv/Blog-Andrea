@@ -28,5 +28,4 @@ export function absoluteUrl(path: string, base: string): string {
   return `${base.replace(/\/$/, "")}${normalized}`;
 }
 
-export const DEFAULT_OG_IMAGE =
-  "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1200&q=80";
+export const DEFAULT_OG_IMAGE = "/favicon.svg";

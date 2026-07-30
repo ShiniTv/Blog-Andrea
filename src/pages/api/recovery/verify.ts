@@ -4,6 +4,7 @@ import {
   verifyAnswerHash,
 } from "../../../lib/recovery-crypto";
 import { mintRecoveryToken } from "../../../lib/recovery-token";
+import { clientIp, consumeIpQuota } from "../../../lib/rate-limit";
 import { createServiceSupabase } from "../../../lib/supabase-admin";
 
 export const prerender = false;
@@ -20,6 +21,19 @@ const json = (data: unknown, status = 200) =>
 export const POST: APIRoute = async ({ request }) => {
   const admin = createServiceSupabase();
   if (!admin) return json({ ok: false, error: "Servidor sin service role." }, 503);
+
+  const ip = clientIp(request);
+  const quota = consumeIpQuota(ip, 25, 15 * 60 * 1000);
+  if (!quota.ok) {
+    return json(
+      {
+        ok: false,
+        locked: true,
+        error: `Demasiados intentos desde esta red. Espera ~${Math.ceil(quota.retryAfterSec / 60)} min.`,
+      },
+      429,
+    );
+  }
 
   let body: { answer?: string };
   try {

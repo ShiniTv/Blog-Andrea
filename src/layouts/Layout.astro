@@ -161,4 +161,12 @@ const jsonLd = {
       filter: blur(10px);
     }
   }
+
+  /* En móvil las view transitions con blur generan saltos de scroll */
+  @media (max-width: 768px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
+  }
 </style>

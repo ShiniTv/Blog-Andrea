@@ -27,7 +27,10 @@ export default function MagneticLink({
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    const isTouch =
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(max-width: 768px)").matches;
+    if (reduce || isTouch) return;
 
     const root = rootRef.current;
     const label = labelRef.current;

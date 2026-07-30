@@ -16,15 +16,15 @@ const objectClass = focusObjectClass(imageFocus);
 ---
 
 <section
-  class="relative flex min-h-dvh items-end overflow-hidden"
+  class="relative flex min-h-svh items-end overflow-hidden"
   data-nav-tone="dark"
 >
   <div class="absolute inset-0">
-    <ParallaxMedia client:load className="h-full min-h-dvh w-full" speed={0.14}>
+    <ParallaxMedia client:load className="h-full min-h-svh w-full" speed={0.14}>
       <img
         src={imageSrc}
         alt={imageAlt}
-        class:list={["h-full min-h-dvh w-full object-cover", objectClass]}
+        class:list={["h-full min-h-svh w-full object-cover", objectClass]}
         width="2400"
         height="1600"
         fetchpriority="high"

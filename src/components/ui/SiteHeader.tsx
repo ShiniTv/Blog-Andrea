@@ -40,8 +40,10 @@ export default function SiteHeader({ pathname = "/" }: SiteHeaderProps) {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    window.dispatchEvent(new CustomEvent(open ? "andrea:scroll-lock" : "andrea:scroll-unlock"));
     return () => {
       document.body.style.overflow = "";
+      window.dispatchEvent(new CustomEvent("andrea:scroll-unlock"));
     };
   }, [open]);
 
@@ -53,22 +55,27 @@ export default function SiteHeader({ pathname = "/" }: SiteHeaderProps) {
       return;
     }
 
+    let raf = 0;
     const updateTone = () => {
-      const probeY = 56;
-      let current: NavTone = startsOnDark(pathname) ? "dark" : "light";
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        const probeY = 56;
+        let current: NavTone = startsOnDark(pathname) ? "dark" : "light";
 
-      for (const section of sections) {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= probeY && rect.bottom > probeY) {
-          const value = section.dataset.navTone;
-          if (value === "dark" || value === "light") {
-            current = value;
-            break;
+        for (const section of sections) {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= probeY && rect.bottom > probeY) {
+            const value = section.dataset.navTone;
+            if (value === "dark" || value === "light") {
+              current = value;
+              break;
+            }
           }
         }
-      }
 
-      setTone(current);
+        setTone(current);
+      });
     };
 
     updateTone();
@@ -78,6 +85,7 @@ export default function SiteHeader({ pathname = "/" }: SiteHeaderProps) {
     return () => {
       window.removeEventListener("scroll", updateTone);
       window.removeEventListener("resize", updateTone);
+      if (raf) window.cancelAnimationFrame(raf);
     };
   }, [pathname]);
 

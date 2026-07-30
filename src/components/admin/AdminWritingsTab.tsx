@@ -54,6 +54,8 @@ export default function AdminWritingsTab({
   const [showMeta, setShowMeta] = useState(false);
   const [listFilter, setListFilter] = useState<"all" | PostStatus>("all");
   const [dirty, setDirty] = useState(false);
+  const [autoStatus, setAutoStatus] = useState<string | null>(null);
+  const autosaveRef = useRef<number | null>(null);
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -219,6 +221,62 @@ export default function AdminWritingsTab({
       document.body.style.overflow = prev;
     };
   }, [open]);
+
+  // Autosave borrador cada ~8s si hay cambios
+  useEffect(() => {
+    if (!open || !dirty || busy) return;
+    if (!postTitle.trim() || !postContent.trim()) return;
+
+    if (autosaveRef.current) window.clearTimeout(autosaveRef.current);
+    autosaveRef.current = window.setTimeout(() => {
+      void (async () => {
+        setAutoStatus("Guardando…");
+        const status: PostStatus = "draft";
+        const payload = {
+          title: postTitle.trim(),
+          slug: (postSlug.trim() || slugify(postTitle)).slice(0, 80),
+          mood: postMood.trim() || null,
+          excerpt: postExcerpt.trim() || null,
+          content: postContent,
+          status,
+        };
+        try {
+          if (editingId) {
+            const { error } = await supabase.from("posts").update(payload).eq("id", editingId);
+            if (error) throw error;
+          } else {
+            const { data, error } = await supabase.from("posts").insert(payload).select("id").single();
+            if (error) throw error;
+            if (data?.id) setEditingId(data.id);
+          }
+          setPostStatus("draft");
+          setPostSlug(payload.slug);
+          setDirty(false);
+          setAutoStatus("Borrador auto-guardado");
+          await onReload();
+          window.setTimeout(() => setAutoStatus(null), 2500);
+        } catch {
+          setAutoStatus("No se pudo auto-guardar");
+        }
+      })();
+    }, 8000);
+
+    return () => {
+      if (autosaveRef.current) window.clearTimeout(autosaveRef.current);
+    };
+  }, [
+    open,
+    dirty,
+    busy,
+    postTitle,
+    postSlug,
+    postMood,
+    postExcerpt,
+    postContent,
+    editingId,
+    supabase,
+    onReload,
+  ]);
 
   useEffect(() => {
     if (!open) return;
@@ -399,6 +457,11 @@ export default function AdminWritingsTab({
               {busy ? "…" : dirty ? "Guardar" : "Listo"}
             </button>
           </header>
+          {autoStatus && (
+            <p className="border-b border-sand/30 px-5 py-1.5 text-center font-sans text-[10px] uppercase tracking-[0.14em] text-charcoal/40">
+              {autoStatus}
+            </p>
+          )}
 
           {/* Lienzo */}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

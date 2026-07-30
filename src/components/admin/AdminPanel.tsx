@@ -16,6 +16,7 @@ import AdminHomeTab from "./AdminHomeTab";
 import AdminWritingsTab from "./AdminWritingsTab";
 import AdminProfileTab from "./AdminProfileTab";
 import { AdminDialogProvider, useAdminDialog } from "./AdminDialog";
+import { AdminToastProvider, useAdminToast } from "./AdminToast";
 
 type Tab = "inicio" | "media" | "escritos" | "perfil";
 
@@ -39,7 +40,9 @@ interface AdminPanelProps {
 export default function AdminPanel({ initialTab = "media" }: AdminPanelProps) {
   return (
     <AdminDialogProvider>
-      <AdminPanelBody initialTab={initialTab} />
+      <AdminToastProvider>
+        <AdminPanelBody initialTab={initialTab} />
+      </AdminToastProvider>
     </AdminDialogProvider>
   );
 }
@@ -47,6 +50,7 @@ export default function AdminPanel({ initialTab = "media" }: AdminPanelProps) {
 function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
   const { user, loading, signOut, supabase } = useAuth();
   const { confirm, prompt } = useAdminDialog();
+  const toast = useAdminToast();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [photos, setPhotos] = useState<PhotographyRow[]>([]);
   const [posts, setPosts] = useState<PostRow[]>([]);
@@ -55,6 +59,8 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [headerCompact, setHeaderCompact] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const [title, setTitle] = useState("");
   const [featured, setFeatured] = useState(false);
@@ -74,6 +80,34 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
     if (!loading && !user) window.location.replace("/admin");
   }, [loading, user]);
 
+  useEffect(() => {
+    const onScroll = () => setHeaderCompact(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [tab]);
+
+  const notify = useCallback(
+    (text: string) => {
+      setMessage(text);
+      toast.push(text, "ok");
+      window.setTimeout(() => setMessage(null), 3500);
+    },
+    [toast],
+  );
+
+  const reportError = useCallback(
+    (text: string) => {
+      setError(text);
+      toast.push(text, "error");
+    },
+    [toast],
+  );
+
   const loadData = useCallback(async () => {
     if (!supabase) return;
     setError(null);
@@ -87,13 +121,13 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
         "escritos_hero",
       ]),
     ]);
-    if (photoRes.error) setError(photoRes.error.message);
+    if (photoRes.error) reportError(photoRes.error.message);
     else setPhotos(photoRes.data ?? []);
-    if (postRes.error) setError(postRes.error.message);
+    if (postRes.error) reportError(postRes.error.message);
     else setPosts(postRes.data ?? []);
     if (homeRes.error) {
       if (!homeRes.error.message.toLowerCase().includes("does not exist")) {
-        setError(homeRes.error.message);
+        reportError(homeRes.error.message);
       }
       setHomeMedia(EMPTY_COVERS);
     } else {
@@ -103,7 +137,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
       }
       setHomeMedia(next);
     }
-  }, [supabase]);
+  }, [supabase, reportError]);
 
   useEffect(() => {
     if (user && supabase) void loadData();
@@ -170,11 +204,6 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
     }
   };
 
-  const notify = (text: string) => {
-    setMessage(text);
-    window.setTimeout(() => setMessage(null), 3500);
-  };
-
   const onUpload = async (event?: FormEvent) => {
     event?.preventDefault();
     if (!supabase || !file) return;
@@ -230,6 +259,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al subir");
+      toast.push(err instanceof Error ? err.message : "Error al subir", "error");
     } finally {
       setBusy(false);
     }
@@ -248,7 +278,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
       .from("photography")
       .update({ is_featured: !row.is_featured })
       .eq("id", row.id);
-    if (updateError) setError(updateError.message);
+    if (updateError) reportError(updateError.message);
     else await loadData();
   };
 
@@ -266,7 +296,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
       .from("photography")
       .update({ title: next.trim() })
       .eq("id", row.id);
-    if (updateError) setError(updateError.message);
+    if (updateError) reportError(updateError.message);
     else await loadData();
   };
 
@@ -280,11 +310,44 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
     });
     if (!ok) return;
     const { error: deleteError } = await supabase.from("photography").delete().eq("id", row.id);
-    if (deleteError) setError(deleteError.message);
+    if (deleteError) reportError(deleteError.message);
     else {
       notify("Eliminado de la galería");
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(row.id);
+        return next;
+      });
       await loadData();
     }
+  };
+
+  const deleteSelected = async () => {
+    if (!supabase || selectedIds.size === 0) return;
+    const ok = await confirm({
+      title: `¿Eliminar ${selectedIds.size} piezas?`,
+      description: "Se quitarán de la galería pública. No se puede deshacer.",
+      confirmLabel: "Eliminar selección",
+      danger: true,
+    });
+    if (!ok) return;
+    const ids = [...selectedIds];
+    const { error: deleteError } = await supabase.from("photography").delete().in("id", ids);
+    if (deleteError) reportError(deleteError.message);
+    else {
+      notify(`${ids.length} eliminadas`);
+      setSelectedIds(new Set());
+      await loadData();
+    }
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   if (loading || !user) {
@@ -312,22 +375,28 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
   return (
     <div className="min-h-dvh bg-off-white pb-[env(safe-area-inset-bottom)] text-charcoal">
       <header className="sticky top-0 z-40 border-b border-sand/50 bg-off-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        {/*
-          Móvil: marca + acciones / tabs debajo.
-          Desktop: una sola franja — Panel | tabs centrados | acciones.
-        */}
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-8 md:h-[3.75rem] md:gap-6 md:px-10 md:py-0">
-          <div className="flex min-w-0 shrink-0 items-center gap-2 md:gap-3">
+        <div
+          className={`mx-auto flex max-w-6xl items-center gap-3 px-4 transition-[padding] duration-200 sm:px-8 md:h-[3.75rem] md:gap-6 md:px-10 md:py-0 ${
+            headerCompact ? "py-1.5 md:py-0" : "py-2.5 md:py-0"
+          }`}
+        >
+          <div className={`flex min-w-0 shrink-0 items-center gap-2 md:gap-3 ${headerCompact ? "md:opacity-100" : ""}`}>
             <a
               href="/"
-              className="inline-flex size-9 shrink-0 items-center justify-center text-charcoal/40 transition-colors hover:text-charcoal md:size-auto md:gap-1.5 md:pr-1 md:font-sans md:text-[10px] md:uppercase md:tracking-[0.16em]"
+              className={`inline-flex shrink-0 items-center justify-center text-charcoal/40 transition-colors hover:text-charcoal md:size-auto md:gap-1.5 md:pr-1 md:font-sans md:text-[10px] md:uppercase md:tracking-[0.16em] ${
+                headerCompact ? "size-8" : "size-9"
+              }`}
               aria-label="Volver al sitio público"
               title="Sitio público"
             >
               <span aria-hidden="true">←</span>
               <span className="hidden md:inline">Sitio</span>
             </a>
-            <h1 className="truncate font-serif text-lg leading-none tracking-tight text-charcoal md:text-[1.35rem]">
+            <h1
+              className={`truncate font-serif leading-none tracking-tight text-charcoal transition-[font-size] duration-200 md:text-[1.35rem] ${
+                headerCompact ? "text-base" : "text-lg"
+              }`}
+            >
               Panel
             </h1>
           </div>
@@ -426,7 +495,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
             user={user}
             busy={busy}
             setBusy={setBusy}
-            onError={setError}
+            onError={(m) => (m ? reportError(m) : setError(null))}
             onNotify={notify}
           />
         )}
@@ -437,7 +506,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
             rows={homeMedia}
             busy={busy}
             setBusy={setBusy}
-            onError={setError}
+            onError={(m) => (m ? reportError(m) : setError(null))}
             onNotify={notify}
             onReload={loadData}
           />
@@ -559,13 +628,24 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
               </AdminCard>
 
               <div>
-                <div className="mb-5 flex items-baseline justify-between gap-3 border-b border-sand/60 pb-4">
+                <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-sand/60 pb-4">
                   <h3 className="font-serif text-xl tracking-tight text-charcoal sm:text-2xl">
                     Inventario
                   </h3>
-                  <span className="font-sans text-[11px] uppercase tracking-[0.14em] text-charcoal/40">
-                    {photos.length} piezas
-                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-sans text-[11px] uppercase tracking-[0.14em] text-charcoal/40">
+                      {photos.length} piezas
+                    </span>
+                    {selectedIds.size > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => void deleteSelected()}
+                        className="font-sans text-[10px] uppercase tracking-[0.14em] text-charcoal/60 underline underline-offset-2 hover:text-charcoal"
+                      >
+                        Borrar {selectedIds.size}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {photos.length === 0 ? (
@@ -580,6 +660,15 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
                     {photos.map((row) => (
                       <li key={row.id} className="overflow-hidden border border-sand/60 bg-off-white">
                         <div className="relative aspect-[3/4] bg-sand/25">
+                          <label className="absolute right-2 top-2 z-10 flex size-7 cursor-pointer items-center justify-center bg-off-white/90">
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.has(row.id)}
+                              onChange={() => toggleSelect(row.id)}
+                              className="size-3.5 accent-charcoal"
+                              aria-label={`Seleccionar ${row.title || "pieza"}`}
+                            />
+                          </label>
                           {row.media_type === "video" ? (
                             <video
                               src={row.url_video ?? row.url_thumbnail}
@@ -602,7 +691,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
                             </span>
                           )}
                           {row.media_type === "video" && (
-                            <span className="absolute right-2 top-2 font-sans text-[8px] uppercase tracking-[0.12em] text-off-white drop-shadow">
+                            <span className="absolute bottom-2 left-2 font-sans text-[8px] uppercase tracking-[0.12em] text-off-white drop-shadow">
                               Video
                             </span>
                           )}
@@ -650,7 +739,7 @@ function AdminPanelBody({ initialTab = "media" }: AdminPanelProps) {
             posts={posts}
             busy={busy}
             setBusy={setBusy}
-            onError={setError}
+            onError={(m) => (m ? reportError(m) : setError(null))}
             onNotify={notify}
             onReload={loadData}
           />

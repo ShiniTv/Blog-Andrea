@@ -12,7 +12,8 @@ interface ParallaxMediaProps {
 }
 
 /**
- * Contenedor de parallax fotográfico: la imagen se mueve más lenta que el scroll.
+ * Parallax fotográfico.
+ * En móvil / touch se desactiva: el scrub + dvh provoca saltos.
  */
 export default function ParallaxMedia({
   children,
@@ -28,7 +29,10 @@ export default function ParallaxMedia({
     if (!frame || !media) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    const isTouch =
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(max-width: 768px)").matches;
+    if (reduce || isTouch) return;
 
     const travel = speed * 120;
 
@@ -54,7 +58,7 @@ export default function ParallaxMedia({
 
   return (
     <div ref={frameRef} className={`overflow-hidden ${className}`}>
-      <div ref={mediaRef} className="h-full w-full will-change-transform scale-[1.15]">
+      <div ref={mediaRef} className="h-full w-full will-change-transform md:scale-[1.15]">
         {children}
       </div>
     </div>

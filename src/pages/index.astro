@@ -18,13 +18,13 @@ const feature = resolveHomeUrl("home_feature", home.home_feature);
   description="Un espacio narrativo donde la imagen y la palabra se encuentran."
   image={hero.url}
 >
-  <section class="relative flex min-h-dvh items-end overflow-hidden" data-nav-tone="dark">
+  <section class="relative flex min-h-svh items-end overflow-hidden" data-nav-tone="dark">
     <div class="absolute inset-0">
-      <ParallaxMedia client:load className="h-full min-h-dvh w-full" speed={0.14}>
+      <ParallaxMedia client:load className="h-full min-h-svh w-full" speed={0.14}>
         <img
           src={hero.url}
           alt={hero.alt}
-          class:list={["h-full min-h-dvh w-full object-cover", focusObjectClass(hero.focus)]}
+          class:list={["h-full min-h-svh w-full object-cover", focusObjectClass(hero.focus)]}
           width={home.home_hero?.width ?? 2400}
           height={home.home_hero?.height ?? 1600}
           fetchpriority="high"

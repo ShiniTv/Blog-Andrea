@@ -49,9 +49,19 @@ html[data-theme="light"] {
     height: auto;
   }
 
+  /* Evita el “rebote” agresivo que suma saltos con parallax / sticky */
+  html {
+    overscroll-behavior-y: none;
+  }
+
+  html.andrea-native-scroll {
+    scroll-behavior: auto;
+  }
+
   body {
     @apply font-sans bg-off-white text-charcoal min-h-dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
     transition: background-color 0.35s ease, color 0.35s ease;
   }
 

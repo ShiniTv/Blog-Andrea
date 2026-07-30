@@ -21,6 +21,9 @@ export default function Gallery({ photos }: GalleryProps) {
 
     const items = grid.querySelectorAll<HTMLElement>("[data-gallery-item]");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouch =
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(max-width: 768px)").matches;
 
     const ctx = gsap.context(() => {
       if (reduce) {
@@ -30,17 +33,18 @@ export default function Gallery({ photos }: GalleryProps) {
 
       gsap.fromTo(
         items,
-        { opacity: 0, filter: "blur(10px)", y: 28 },
+        { opacity: 0, filter: isTouch ? "none" : "blur(8px)", y: isTouch ? 12 : 28 },
         {
           opacity: 1,
-          filter: "blur(0px)",
+          filter: "none",
           y: 0,
-          duration: 1,
-          ease: "power3.out",
-          stagger: 0.08,
+          duration: isTouch ? 0.55 : 1,
+          ease: "power2.out",
+          stagger: isTouch ? 0.04 : 0.08,
           scrollTrigger: {
             trigger: grid,
-            start: "top 85%",
+            start: "top 92%",
+            once: true,
           },
         },
       );
