@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import ScrollTrigger from "gsap/ScrollTrigger";
 import type { GalleryPhoto } from "../../data/photos";
 import GalleryLightbox from "./GalleryLightbox";
 import ParallaxMedia from "./ParallaxMedia";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 interface GalleryProps {
   photos: GalleryPhoto[];

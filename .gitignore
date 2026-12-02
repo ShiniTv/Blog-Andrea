@@ -27,3 +27,6 @@ media/optimized/posters/*-raw.jpg
 
 # jetbrains setting folder
 .idea/
+
+.vercel
+.env*
